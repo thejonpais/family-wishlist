@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wish List">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<title>Family Wish List</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>:root{--bg1:#2a2f5a;--bg2:#0f1220;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--ink:#eef0ff;--mute:#a9aed0;--acc:#ff7aa8;--acc2:#ffb86b;--ok:#4cd08a;--warn:#ffcb5c;--bad:#ff6b6b;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:radial-gradient(circle at 20% 0%,var(--bg1),var(--bg2) 60%) fixed;background-color:var(--bg2);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{max-width:760px;margin:0 auto;padding:0 0 calc(92px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;background:rgba(15,18,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.top h1{font-size:21px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);min-height:36px;padding:0 4px}
+.dot{width:9px;height:9px;border-radius:50%;background:#888;display:inline-block}.dot.ok{background:var(--ok)}.dot.mid{background:var(--warn)}.dot.bad{background:var(--bad)}
+.wrap{padding:14px 16px}
+.hero{background:linear-gradient(135deg,#ff7aa8,#7b6cff);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.hero h2{margin:0 0 2px;font-size:22px}.hero p{margin:0;opacity:.95;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mute);min-height:40px;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#2a0f1a}
+.chip.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.inp,.sel,.ta{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.08);font-size:16px;margin-bottom:10px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.sel{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.sel option,.sel optgroup{background:#1b1f3a;color:#eef0ff}
+.ta{min-height:64px;resize:vertical}
+label.l{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:6px 2px 5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:17px}
+.cat{margin:18px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:8px}
+.item{display:flex;gap:12px;align-items:flex-start}
+.item .ic{font-size:26px;line-height:1;flex:none;width:34px;text-align:center;padding-top:2px}
+.item .nm{font-weight:700;font-size:17px;word-break:break-word}
+.item .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.item .note{font-size:14px;margin-top:4px;color:#d7dafc;word-break:break-word}
+.stars{color:var(--acc2);letter-spacing:1px;font-size:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:var(--ink);margin:2px 4px 0 0}
+.pill.top{background:var(--acc2);color:#3a2300}
+.pill.v{background:rgba(123,108,255,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:14px;font-weight:700;min-height:44px;background:var(--acc);color:#2a0f1a;text-decoration:none;border:0;font-size:15px}
+.btn.alt{background:var(--card2);color:var(--ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:rgba(255,107,107,.18);color:#ffb0b0}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:12px}
+.btn.block{width:100%}
+.big{background:linear-gradient(160deg,rgba(255,122,168,.22),rgba(123,108,255,.22));border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px;margin-bottom:12px}
+.big .lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
+.big .nm{font-size:24px;font-weight:800;margin:4px 0 6px;word-break:break-word}
+.empty{text-align:center;color:var(--mute);padding:26px 12px}
+.empty .e{font-size:40px}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:var(--acc);color:#2a0f1a;font-weight:800;border-radius:99px;padding:14px 20px;box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:16px;min-height:48px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,18,32,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;padding:6px 4px;font-size:11px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;border-radius:12px}
+.tabs button .i{font-size:22px;line-height:1}
+.tabs button.on{color:var(--acc)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:760px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#171a33;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:20px}
+.stp{display:flex;gap:6px;margin-bottom:10px}
+.stp button{flex:1;padding:10px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-weight:700;min-height:44px;font-size:14px}
+.stp button.on{background:var(--acc2);color:#3a2300;border-color:var(--acc2)}
+.hint{font-size:13px;color:var(--mute);margin:4px 2px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:#fff;color:#111;padding:10px 16px;border-radius:99px;font-weight:700;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px}
+.link{word-break:break-all;font-size:13px;background:rgba(0,0,0,.3);padding:10px;border-radius:10px;border:1px solid var(--line);user-select:all;-webkit-user-select:all}
+.center{padding:40px 20px;max-width:480px;margin:0 auto}
+.logo{font-size:64px;text-align:center}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.who button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 8px;font-weight:700;font-size:17px}
+.who button .e{display:block;font-size:34px;margin-bottom:4px}
+.prog{height:8px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin:6px 0 4px}.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+</style>
+</head><body>
+<div id="app"></div><div id="sheet"></div>
+<script>// Family Wish List — sync layer (reused from Family Table). No servers of our own, no accounts, no keys:
+// every record is end-to-end encrypted (AES-GCM, key derived from the secret in the invite link) and stored as a *retained message*
+// (one per record) on free public MQTT brokers over WSS (shiftr.io :443, HiveMQ :8884, EMQX :8084) — written to all of them at once.
+// Each device also keeps a full copy, merges by last-write-wins per record, and re-publishes anything a broker is missing when it
+// reconnects, so the data survives one broker dropping or forgetting it. Brokers only ever see ciphertext on a hashed topic.
+(function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.FWNet = factory(); })(this, function () {
+  'use strict';
+  var TE = new TextEncoder(), TD = new TextDecoder();
+  function concat(arrs) { var n = 0, i; for (i = 0; i < arrs.length; i++) n += arrs[i].length; var out = new Uint8Array(n), o = 0; for (i = 0; i < arrs.length; i++) { out.set(arrs[i], o); o += arrs[i].length; } return out; }
+  function varint(n) { var out = []; do { var d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; out.push(d); } while (n > 0); return new Uint8Array(out); }
+  function u16(n) { return new Uint8Array([(n >> 8) & 255, n & 255]); }
+  function lbytes(b) { return concat([u16(b.length), b]); }
+  function lstr(s) { return lbytes(TE.encode(s)); }
+  function pkt(h, body) { return concat([new Uint8Array([h]), varint(body.length), body]); }
+  function b64(u8) { var s = '', CH = 0x8000; for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
+  function unb64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function hex(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += (u8[i] < 16 ? '0' : '') + u8[i].toString(16); return s; }
+  var subtle = (typeof crypto !== 'undefined' && crypto.subtle) || null;
+  // ---------- minimal MQTT 3.1.1 client over WebSocket (QoS 0, retained messages, last will, keepalive) ----------
+  function Mqtt(cfg, env) { this.cfg = cfg; this.env = env; this.up = false; this.buf = new Uint8Array(0); this.pid = 1; this.last = 0; }
+  Mqtt.prototype.open = function (will, onUp, onMsg, onDown) {
+    var self = this, WS = this.env.WebSocket, ws;
+    this.onUp = onUp; this.onMsg = onMsg; this.onDown = onDown; this.dead = false;
+    try { ws = this.ws = new WS(this.cfg.url, ['mqtt']); } catch (e) { setTimeout(function () { self._down('open failed'); }, 0); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = function () {
+      var c = self.cfg, flags = 0x02, pay = [lstr(c.clientId)];
+      if (will) { flags |= 0x04 | 0x20; pay.push(lstr(will.topic), lbytes(TE.encode(will.payload))); }
+      if (c.username) { flags |= 0x80; pay.push(lstr(c.username)); }
+      if (c.password) { flags |= 0x40; pay.push(lstr(c.password)); }
+      self._send(pkt(0x10, concat([lstr('MQTT'), new Uint8Array([4, flags]), u16(c.keepalive || 30)].concat(pay))));
+    };
+    ws.onmessage = function (e) { self.last = Date.now(); var d = e.data; if (typeof d === 'string') return; self._data(new Uint8Array(d)); };
+    ws.onclose = function () { self._down('closed'); };
+    ws.onerror = function () { try { ws.close(); } catch (e) { /* */ } self._down('error'); };
+    this.ct = setTimeout(function () { if (!self.up) { try { ws.close(); } catch (e) { /* */ } self._down('timeout'); } }, 10000);
+    var ka = (this.cfg.keepalive || 30) * 1000;
+    this.kt = setInterval(function () { if (!self.up) return; if (Date.now() - self.last > ka * 2) { try { ws.close(); } catch (e) { /* */ } self._down('silent'); return; } self._send(new Uint8Array([0xC0, 0])); }, ka * 0.6);
+  };
+  Mqtt.prototype._send = function (b) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(b); return true; } } catch (e) { /* */ } return false; };
+  Mqtt.prototype._down = function (why) {
+    if (this.dead) return; this.dead = true; this.up = false; clearTimeout(this.ct); clearInterval(this.kt);
+    if (this.ws) { this.ws.onopen = this.ws.onmessage = this.ws.onclose = this.ws.onerror = null; try { this.ws.close(); } catch (e) { /* */ } }
+    if (this.onDown) this.onDown(why);
+  };
+  Mqtt.prototype.close = function () { if (this.up) this._send(new Uint8Array([0xE0, 0])); this._down('closed by us'); };
+  Mqtt.prototype._data = function (chunk) {
+    var b = this.buf = this.buf.length ? concat([this.buf, chunk]) : chunk;
+    for (;;) {
+      if (b.length < 2) break;
+      var len = 0, mul = 1, i = 1, byte;
+      do { if (i >= b.length) return; byte = b[i++]; len += (byte & 127) * mul; mul *= 128; } while (byte & 128 && i < 5);
+      if (b.length < i + len) break;
+      var h = b[0], body = b.subarray(i, i + len); b = this.buf = b.subarray(i + len);
+      var type = h >> 4;
+      if (type === 2) { if (body[1] === 0) { this.up = true; clearTimeout(this.ct); if (this.onUp) this.onUp(); } else this._down('refused ' + body[1]); }
+      else if (type === 3) {
+        var tl = (body[0] << 8) | body[1], topic = TD.decode(body.subarray(2, 2 + tl)), off = 2 + tl; if ((h >> 1) & 3) off += 2;
+        if (this.onMsg) this.onMsg(topic, TD.decode(body.subarray(off)), !!(h & 1));
+      }
+    }
+  };
+  Mqtt.prototype.subscribe = function (filter) { this.pid = (this.pid % 65000) + 1; this._send(pkt(0x82, concat([u16(this.pid), lstr(filter), new Uint8Array([0])]))); };
+  Mqtt.prototype.publish = function (topic, payload, retain) { return this._send(pkt(0x30 | (retain ? 1 : 0), concat([lstr(topic), TE.encode(payload)]))); };
+  Mqtt.prototype.unsubscribe = function (filter) { this.pid = (this.pid % 65000) + 1; this._send(pkt(0xA2, concat([u16(this.pid), lstr(filter)]))); };
+
+  var BROKERS = [
+    { name: 'shiftr.io', url: 'wss://public.cloud.shiftr.io', username: 'public', password: 'public' },
+    { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
+    { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' }
+  ];
+  var MAXMSG = 56000;   // public brokers drop the connection above ~64 KB (shiftr.io does)
+  var ID_RE = /^[A-Za-z0-9_.:-]{1,90}$/;
+
+  // ---------- small crypto helpers ----------
+  function b64url(u8) { return b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64url(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return unb64(s); }
+  function randId(n) { var u = new Uint8Array(n || 16); crypto.getRandomValues(u); return b64url(u); }
+  function sha256hex(s) { return subtle.digest('SHA-256', TE.encode(s)).then(function (h) { return hex(new Uint8Array(h)); }); }
+  function canon(v) { if (v === null || typeof v !== 'object') return JSON.stringify(v); if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']'; return '{' + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}'; }
+  function pinHash(pin, saltB64, iters) {
+    return subtle.importKey('raw', TE.encode(String(pin)), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: iters }, k, 256);
+    }).then(function (bits) { return b64(new Uint8Array(bits)); });
+  }
+  function makePin(pin) { var salt = b64(crypto.getRandomValues(new Uint8Array(16))), it = 120000; return pinHash(pin, salt, it).then(function (h) { return { salt: salt, hash: h, it: it }; }); }
+  function checkPin(pin, cfg) { return pinHash(pin, cfg.salt, cfg.it).then(function (h) { return h === cfg.hash; }); }
+  // ECDSA P-256 signing: the host signs a dinner's menu, guests verify it with the public key that rides in the share link
+  function genSigner() {
+    return subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']).then(function (kp) {
+      return Promise.all([subtle.exportKey('raw', kp.publicKey), subtle.exportKey('jwk', kp.privateKey)]).then(function (r) { return { pub: b64url(new Uint8Array(r[0])), priv: r[1] }; });
+    });
+  }
+  function sign(privJwk, text) {
+    return subtle.importKey('jwk', privJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']).then(function (k) {
+      return subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, TE.encode(text));
+    }).then(function (sig) { return b64url(new Uint8Array(sig)); });
+  }
+  function verify(pubB64, text, sigB64) {
+    try {
+      return subtle.importKey('raw', unb64url(pubB64), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']).then(function (k) {
+        return subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, unb64url(sigB64), TE.encode(text));
+      }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  // ---------- a Space = one shared room (the family, or one dinner) ----------
+  function Crypt(secret) { this.secret = secret; }
+  Crypt.prototype.init = function () {
+    var self = this;
+    return Promise.all([subtle.digest('SHA-256', TE.encode('fw-topic|' + this.secret)), subtle.digest('SHA-256', TE.encode('fw-key|' + this.secret))]).then(function (h) {
+      self.topic = 'fw1' + hex(new Uint8Array(h[0])).slice(0, 28);
+      return subtle.importKey('raw', h[1], { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }).then(function (k) { self.key = k; return self; });
+  };
+  Crypt.prototype.enc = function (obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return subtle.encrypt({ name: 'AES-GCM', iv: iv }, this.key, TE.encode(JSON.stringify(obj))).then(function (ct) { return 'A1' + b64(concat([iv, new Uint8Array(ct)])); });
+  };
+  Crypt.prototype.dec = function (s) {
+    if (typeof s !== 'string' || s.slice(0, 2) !== 'A1' || s.length > 700000) return Promise.resolve(null);
+    var raw; try { raw = unb64(s.slice(2)); } catch (e) { return Promise.resolve(null); }
+    if (raw.length < 29) return Promise.resolve(null);
+    return subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12) }, this.key, raw.subarray(12)).then(function (pt) { return JSON.parse(TD.decode(pt)); }, function () { return null; }).catch(function () { return null; });
+  };
+
+  function newer(a, b) { if (!b) return true; if (a.ts !== b.ts) return a.ts > b.ts; return JSON.stringify(a) > JSON.stringify(b); }
+  function memStore() { var m = {}; return { get: function (k) { return m[k] == null ? null : m[k]; }, set: function (k, v) { m[k] = v; }, del: function (k) { delete m[k]; } }; }
+  function lsStore() {
+    return { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* */ } } };
+  }
+
+  // o: { secret, store, accept(rec) -> bool|Promise, brokers, WebSocket }
+  function Space(o) {
+    this.o = o; this.secret = o.secret; this.store = o.store || memStore(); this.recs = {}; this.mem = {}; this.pend = [];
+    this.links = []; this.waiters = {}; this.subs = []; this.saveT = null; this.closed = false;
+    this.WS = o.WebSocket || (typeof WebSocket !== 'undefined' ? WebSocket : null);
+  }
+  Space.prototype.init = function () {
+    var self = this;
+    if (!subtle) return Promise.reject(new Error('This browser can’t encrypt (open the page over https).'));
+    this.crypt = new Crypt(this.secret);
+    return this.crypt.init().then(function () {
+      self.topic = self.crypt.topic; self.key = 'fw.s.' + self.topic;
+      try { var j = JSON.parse(self.store.get(self.key) || 'null'); if (j) { self.recs = j.recs || {}; self.pend = j.pend || []; } } catch (e) { /* */ }
+      return self;
+    });
+  };
+  Space.prototype.onChange = function (fn) { this.subs.push(fn); };
+  Space.prototype._emit = function (what) { var s = this.subs.slice(); for (var i = 0; i < s.length; i++) { try { s[i](what || 'data'); } catch (e) { if (typeof console !== 'undefined') console.error(e); } } };
+  Space.prototype._save = function () {
+    var self = this; if (this.saveT) return;
+    this.saveT = setTimeout(function () { self.saveT = null; self.store.set(self.key, JSON.stringify({ recs: self.recs, pend: self.pend })); }, 250);
+  };
+  Space.prototype.flush = function () { if (this.saveT) { clearTimeout(this.saveT); this.saveT = null; } this.store.set(this.key, JSON.stringify({ recs: this.recs, pend: this.pend })); };
+  Space.prototype.status = function () { var up = 0; this.links.forEach(function (l) { if (l.up) up++; }); return { up: up, total: this.links.length }; };
+  Space.prototype.list = function (prefix) { var out = [], k; for (k in this.recs) if (!prefix || k.indexOf(prefix) === 0) out.push(this.recs[k]); return out; };
+  Space.prototype.get = function (id) { return this.recs[id] || null; };
+
+  Space.prototype.start = function () {
+    var self = this; if (!this.WS) return this;
+    (this.o.brokers || BROKERS).forEach(function (cfg) { var l = { cfg: cfg, up: false, conn: null, tries: 0, seen: {}, timer: null, responders: {} }; self.links.push(l); self._connect(l); });
+    return this;
+  };
+  Space.prototype._connect = function (l) {
+    var self = this; if (this.closed) return;
+    clearTimeout(l.timer); clearTimeout(l.aeT); clearTimeout(l.aeT2);
+    if (l.conn) { var old = l.conn; l.conn = null; old.onDown = null; try { old.close(); } catch (e) { /* */ } }
+    l.up = false;
+    var c = l.conn = new Mqtt({ url: l.cfg.url, username: l.cfg.username, password: l.cfg.password, clientId: 'fw' + randId(9).replace(/[^A-Za-z0-9]/g, 'x'), keepalive: 30 }, { WebSocket: this.WS });
+    c.open(null, function () {
+      if (l.conn !== c) return;
+      l.up = true; l.tries = 0;
+      c.subscribe(self.topic + '/r/#');
+      Object.keys(self.waiters).forEach(function (id) { c.subscribe(self.topic + '/p/' + id); });
+      l.aeT = setTimeout(function () { self._antiEntropy(l); }, 3000);
+      l.aeT2 = setTimeout(function () { self._antiEntropy(l); }, 12000);
+      self._emit('status');
+    }, function (topic, payload) { if (l.conn === c) self._onMsg(l, topic, payload); }, function () {
+      if (l.conn !== c) return;
+      l.up = false; self._emit('status');
+      var d = Math.min(30000, 1500 * Math.pow(2, Math.min(l.tries++, 5)));
+      l.timer = setTimeout(function () { self._connect(l); }, d);
+    });
+  };
+  // after the page was frozen/offline: sockets are often silently dead — reconnect everything and re-read
+  Space.prototype.resync = function () { var self = this; this.links.forEach(function (l) { l.tries = 0; self._connect(l); }); };
+  Space.prototype.close = function () {
+    this.closed = true; this.flush();
+    this.links.forEach(function (l) { clearTimeout(l.timer); clearTimeout(l.aeT); clearTimeout(l.aeT2); if (l.conn) { var c = l.conn; l.conn = null; c.onDown = null; try { c.close(); } catch (e) { /* */ } } l.up = false; });
+  };
+  Space.prototype._onMsg = function (l, topic, payload) {
+    var self = this, pre = this.topic + '/';
+    if (topic.indexOf(pre) !== 0) return;
+    var kind = topic.charAt(pre.length), id = topic.slice(pre.length + 2);
+    if ((kind !== 'r' && kind !== 'p') || !ID_RE.test(id)) return;
+    this.crypt.dec(payload).then(function (o) {
+      if (!o || o.id !== id) return;
+      if (kind === 'r') { if (typeof o.ts !== 'number') return; l.seen[id] = Math.max(l.seen[id] || 0, o.ts); self._merge(o); }
+      else if (typeof o.data === 'string') self._gotBlob(l, id, o.data);
+    });
+  };
+  Space.prototype._merge = function (rec) {
+    var self = this;
+    if (!rec || !ID_RE.test(rec.id) || typeof rec.ts !== 'number' || !isFinite(rec.ts) || typeof rec.d !== 'object' || !rec.d) return Promise.resolve(false);
+    if (!newer(rec, this.recs[rec.id])) return Promise.resolve(false);
+    return Promise.resolve(this.o.accept ? this.o.accept(rec, this) : true).then(function (ok) {
+      if (!ok || !newer(rec, self.recs[rec.id])) return false;
+      self.recs[rec.id] = rec; self._save(); self._emit('data'); return true;
+    }, function () { return false; });
+  };
+  Space.prototype.put = function (id, d, extra) {
+    var cur = this.recs[id], rec = { id: id, ts: Math.max(Date.now(), cur ? cur.ts + 1 : 0), d: d };
+    if (extra) for (var k in extra) rec[k] = extra[k];
+    this.recs[id] = rec; this._save(); this._emit('data'); this._publish(rec); return rec;
+  };
+  // signed record (dinner menu): sig covers id + ts + data; guests verify it with the public key from the share link
+  Space.prototype.putSigned = function (id, d, signer) {
+    var self = this, cur = this.recs[id], ts = Math.max(Date.now(), cur ? cur.ts + 1 : 0);
+    return signer(canon({ id: id, ts: ts, d: d })).then(function (sig) {
+      var rec = { id: id, ts: ts, d: d, sig: sig }; self.recs[id] = rec; self._save(); self._emit('data'); self._publish(rec); return rec;
+    });
+  };
+  // import / re-share: a record that already carries its own ts
+  Space.prototype.adopt = function (rec) { var self = this; return this._merge(rec).then(function (ok) { if (ok) self._publish(self.recs[rec.id]); return ok; }); };
+  Space.prototype._publish = function (rec, only) {
+    var self = this;
+    return this.crypt.enc(rec).then(function (env) {
+      if (self.recs[rec.id] !== rec) return;
+      if (env.length > MAXMSG) { self._emit('toobig'); return; }
+      self.links.forEach(function (l) { if ((!only || only === l) && l.up && l.conn.publish(self.topic + '/r/' + rec.id, env, true)) l.seen[rec.id] = Math.max(l.seen[rec.id] || 0, rec.ts); });
+    });
+  };
+  Space.prototype._antiEntropy = function (l) {
+    var self = this; if (!l.up) return;
+    Object.keys(this.recs).forEach(function (id) { var r = self.recs[id]; if ((l.seen[id] || 0) < r.ts) self._publish(r, l); });
+    this.pend = this.pend.filter(function (p) {
+      if (p.l !== l.cfg.name) return true;
+      var data = self._blobLocal(p.id); if (!data) return false;
+      self._pubBlob(p.id, data, l); return false;
+    });
+    this._save();
+  };
+
+  // ---------- big binary-ish things (photos): one retained message each, fetched on demand ----------
+  Space.prototype._blobLocal = function (id) {
+    if (this.mem[id]) return this.mem[id];
+    var v = this.store.get('fw.b.' + this.topic + '.' + id); if (v) this.mem[id] = v; return v;
+  };
+  Space.prototype._pubBlob = function (id, data, only) {
+    var self = this;
+    return this.crypt.enc({ id: id, data: data }).then(function (env) { if (env.length > MAXMSG) { self._emit('toobig'); return; } self.links.forEach(function (l) { if ((!only || only === l) && l.up) l.conn.publish(self.topic + '/p/' + id, env, true); }); });
+  };
+  Space.prototype.putBlob = function (id, data) {
+    var self = this; this.mem[id] = data; this.store.set('fw.b.' + this.topic + '.' + id, data);
+    this.links.forEach(function (l) { if (!l.up) self.pend.push({ l: l.cfg.name, id: id }); });
+    this._save(); return this._pubBlob(id, data);
+  };
+  Space.prototype.hasBlob = function (id) { return !!this._blobLocal(id); };
+  Space.prototype.getBlob = function (id, timeout) {
+    var self = this, local = this._blobLocal(id); if (local) return Promise.resolve(local);
+    if (!ID_RE.test(id)) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var w = self.waiters[id] || (self.waiters[id] = { cbs: [], got: {} });
+      w.cbs.push(resolve);
+      if (w.cbs.length === 1) {
+        self.links.forEach(function (l) { if (l.up) l.conn.subscribe(self.topic + '/p/' + id); });
+        w.t = setTimeout(function () { self._endWait(id, null); }, timeout || 10000);
+      }
+    });
+  };
+  Space.prototype._endWait = function (id, data) {
+    var w = this.waiters[id]; if (!w) return; clearTimeout(w.t); delete this.waiters[id];
+    var self = this; this.links.forEach(function (l) { if (l.up) l.conn.unsubscribe(self.topic + '/p/' + id); });
+    w.cbs.forEach(function (cb) { cb(data); });
+    if (data) {   // heal: a relay that never answered gets the copy
+      setTimeout(function () { self.links.forEach(function (l) { if (l.up && !w.got[l.cfg.name]) self._pubBlob(id, data, l); }); }, 4000);
+    }
+  };
+  Space.prototype._gotBlob = function (l, id, data) {
+    var w = this.waiters[id]; if (w) w.got[l.cfg.name] = 1;
+    if (!this._blobLocal(id)) { this.mem[id] = data; this.store.set('fw.b.' + this.topic + '.' + id, data); }
+    if (w) this._endWait(id, data);
+  };
+
+  return { Space: Space, Mqtt: Mqtt, BROKERS: BROKERS, randId: randId, canon: canon, makePin: makePin, checkPin: checkPin, genSigner: genSigner, sign: sign, verify: verify, sha256hex: sha256hex, lsStore: lsStore, memStore: memStore, ID_RE: ID_RE };
+});
+</script>
+<script>// Family Wish List — static page; all shared data goes through FWNet (end-to-end encrypted records on public relays).
+(function () {
+  'use strict';
+  var N = window.FWNet, store = N.lsStore();
+  var $app = document.getElementById('app'), $sheet = document.getElementById('sheet');
+
+  // ---------------- vendors ----------------
+  // s = store search URL prefix; g = domain to Google-search (when a store has no stable search URL)
+  var VENDORS = [
+    ['Amazon', { s: 'https://www.amazon.com/s?k=' }],
+    ['Publix', { s: 'https://www.publix.com/search?query=' }],
+    ['Target', { s: 'https://www.target.com/s?searchTerm=' }],
+    ['Walmart', { s: 'https://www.walmart.com/search?q=' }],
+    ['Costco', { s: 'https://www.costco.com/CatalogSearch?keyword=' }],
+    ['Whole Foods', { s: 'https://www.wholefoodsmarket.com/search?text=' }],
+    ["Trader Joe's", { s: 'https://www.traderjoes.com/home/search?global=yes&q=' }],
+    ['Best Buy', { s: 'https://www.bestbuy.com/site/searchpage.jsp?st=' }],
+    ['Apple', { s: 'https://www.apple.com/us/search/', suffix: '?src=globalnav' }],
+    ['LEGO Store', { s: 'https://www.lego.com/en-us/search?q=' }],
+    ['1-800-Flowers', { g: '1800flowers.com' }],
+    ['Edible Arrangements', { g: 'ediblearrangements.com' }],
+    ['Godiva', { g: 'godiva.com' }],
+    ['Lindt', { g: 'lindtusa.com' }],
+    ["See's Candies", { g: 'sees.com' }],
+    ['Sephora', { s: 'https://www.sephora.com/search?keyword=' }],
+    ['Ulta', { g: 'ulta.com' }],
+    ['Nordstrom', { s: 'https://www.nordstrom.com/sr?keyword=' }],
+    ['Starbucks', { g: 'starbucks.com' }],
+    ['Nothing Bundt Cakes', { g: 'nothingbundtcakes.com' }],
+    ['Etsy', { s: 'https://www.etsy.com/search?q=' }],
+    ['Barnes & Noble', { s: 'https://www.barnesandnoble.com/s/' }],
+    ['GameStop', { s: 'https://www.gamestop.com/search/?q=' }],
+    ["Dick's Sporting Goods", { s: 'https://www.dickssportinggoods.com/search/SearchDisplay?searchTerm=' }],
+    ['Nike', { s: 'https://www.nike.com/w?q=' }],
+    ['Foot Locker', { g: 'footlocker.com' }],
+    ['Bath & Body Works', { g: 'bathandbodyworks.com' }],
+    ['Total Wine & More', { s: 'https://www.totalwine.com/search/all?text=' }],
+    ['Michaels', { g: 'michaels.com' }],
+    ['Ticketmaster', { s: 'https://www.ticketmaster.com/search?q=' }],
+    ['Pickleball Central', { s: 'https://www.pickleballcentral.com/catalogsearch/result/?q=' }],
+    ['Other', {}]
+  ];
+  var VMAP = {}; VENDORS.forEach(function (v) { VMAP[v[0]] = v[1]; });
+  var VNAMES = VENDORS.map(function (v) { return v[0]; });
+
+  // ---------------- preset categories: [id, name, emoji, suggested vendors, adultOnly] ----------------
+  var PRESETS = [
+    ['flowers', 'Flowers', '💐', ['Publix', '1-800-Flowers', 'Whole Foods', "Trader Joe's", 'Costco', 'Target', 'Amazon']],
+    ['cake', 'Cake', '🎂', ['Publix', 'Nothing Bundt Cakes', 'Costco', 'Whole Foods', "Trader Joe's"]],
+    ['sweets', 'Cookies & Treats', '🧁', ['Publix', 'Nothing Bundt Cakes', 'Costco', 'Whole Foods', "Trader Joe's", 'Edible Arrangements']],
+    ['chocolate', 'Chocolate', '🍫', ['Godiva', 'Lindt', "See's Candies", 'Publix', 'Target', "Trader Joe's", 'Whole Foods', 'Costco']],
+    ['candy', 'Candy', '🍬', ['Target', 'Publix', 'Walmart', 'Amazon', 'Costco', "See's Candies"]],
+    ['snacks', 'Snacks', '🥨', ['Publix', 'Costco', "Trader Joe's", 'Target', 'Whole Foods', 'Amazon']],
+    ['coffee', 'Coffee & Tea', '☕', ['Starbucks', 'Whole Foods', "Trader Joe's", 'Publix', 'Amazon']],
+    ['wine', 'Wine & Drinks', '🍷', ['Publix', 'Total Wine & More', 'Whole Foods', 'Costco', "Trader Joe's"], true],
+    ['books', 'Books', '📚', ['Amazon', 'Barnes & Noble', 'Target', 'Walmart']],
+    ['candles', 'Candles', '🕯️', ['Bath & Body Works', 'Target', 'Amazon', 'Etsy', 'Nordstrom', 'Sephora']],
+    ['perfume', 'Perfume & Cologne', '🌸', ['Sephora', 'Ulta', 'Nordstrom', 'Amazon', 'Costco']],
+    ['beauty', 'Beauty & Skin Care', '💄', ['Sephora', 'Ulta', 'Target', 'Amazon', 'Nordstrom']],
+    ['jewelry', 'Jewelry', '💍', ['Nordstrom', 'Etsy', 'Amazon', 'Costco', 'Other']],
+    ['clothing', 'Clothing (sizes & brands)', '👕', ['Nordstrom', 'Target', 'Amazon', 'Walmart', 'Costco', 'Nike']],
+    ['sneakers', 'Sneakers', '👟', ['Nike', 'Foot Locker', "Dick's Sporting Goods", 'Nordstrom', 'Amazon']],
+    ['tech', 'Tech & Gadgets', '🎧', ['Best Buy', 'Apple', 'Amazon', 'Costco', 'Target']],
+    ['videogames', 'Video Games', '🎮', ['GameStop', 'Best Buy', 'Amazon', 'Target', 'Walmart', 'Apple']],
+    ['lego', 'LEGO Set', '🧱', ['LEGO Store', 'Amazon', 'Target', 'Walmart', 'Costco']],
+    ['toys', 'Toys', '🧸', ['Target', 'Amazon', 'Walmart', 'LEGO Store', 'Costco']],
+    ['games', 'Board Games & Puzzles', '🎲', ['Target', 'Amazon', 'Walmart', 'Barnes & Noble']],
+    ['sports', 'Sports Gear', '🏀', ["Dick's Sporting Goods", 'Amazon', 'Target', 'Walmart', 'Costco', 'Nike']],
+    ['pickleball', 'Pickleball Gear', '🏓', ['Pickleball Central', 'Amazon', "Dick's Sporting Goods", 'Costco']],
+    ['crafts', 'Art & Crafts', '🎨', ['Michaels', 'Amazon', 'Target', 'Etsy', 'Walmart']],
+    ['home', 'Home & Kitchen', '🏠', ['Amazon', 'Target', 'Costco', 'Walmart', 'Etsy']],
+    ['giftcards', 'Gift Cards', '🎁', ['Amazon', 'Target', 'Starbucks', 'Apple', 'Publix', 'Walmart', 'Best Buy', 'Other']],
+    ['restaurants', 'Restaurants', '🍽️', ['Other']],
+    ['experiences', 'Experiences & Tickets', '🎟️', ['Ticketmaster', 'Other']]
+  ];
+  var OCCS = ['Birthday', 'Christmas', 'Anniversary', "Valentine's Day", "Mother's/Father's Day", 'Just because', 'Thank you', 'Get well'];
+  var DEFAULT_PEOPLE = [
+    { id: 'jon', name: 'Jon', e: '🧔', adult: true },
+    { id: 'crystle', name: 'Crystle', e: '👩', adult: true },
+    { id: 'benjamin', name: 'Benjamin', e: '👦', adult: false },
+    { id: 'emma', name: 'Emma', e: '👧', adult: false }
+  ];
+  var EMOJIS = ['🧔', '👩', '👦', '👧', '👨', '👵', '👴', '🧒', '👶', '🐶', '😎', '🦸'];
+
+  var S = { fam: null, tab: 'lists', pid: null, me: store.get('fw.me') || null, shopPid: null, shopCat: 'all', shopOcc: 'all', q: '', sheet: null, ready: false, wait: 0 };
+
+  // ---------------- helpers ----------------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clip(s, n) { return String(s == null ? '' : s).slice(0, n); }
+  function safeUrl(u) { u = String(u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; try { var x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch (e) { return ''; } }
+  function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
+  function uid() { return N.randId(7).replace(/[^A-Za-z0-9]/g, 'x'); }
+
+  // ---------------- data (all derived from the synced records) ----------------
+  function recs(prefix) { return S.fam ? S.fam.list(prefix) : []; }
+  function people() {
+    var map = {}, order = [];
+    DEFAULT_PEOPLE.forEach(function (p) { map[p.id] = { id: p.id, name: p.name, e: p.e, adult: p.adult, ts: 0 }; order.push(p.id); });
+    recs('p.').filter(function (r) { return r.d && r.d.id; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (r) {
+      var d = r.d, id = d.id; if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return;
+      if (!map[id]) order.push(id);
+      map[id] = { id: id, name: clip(d.name, 40) || (map[id] && map[id].name) || 'Someone', e: clip(d.e, 8) || '🙂', adult: !!d.adult, del: !!d.del, ts: r.ts };
+    });
+    return order.map(function (id) { return map[id]; }).filter(function (p) { return !p.del; });
+  }
+  function person(id) { var ps = people(); for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i]; return null; }
+  function cats() {
+    var out = PRESETS.map(function (c) { return { id: c[0], name: c[1], e: c[2], v: c[3], adult: !!c[4], custom: false }; });
+    recs('c.').sort(function (a, b) { return a.ts - b.ts; }).forEach(function (r) {
+      var d = r.d; if (!d || d.del || !d.id || !/^[A-Za-z0-9_-]{1,40}$/.test(d.id)) return;
+      out.push({ id: d.id, name: clip(d.name, 40) || 'Custom', e: clip(d.e, 8) || '⭐', v: [], adult: !!d.adult, custom: true });
+    });
+    return out;
+  }
+  function cat(id) { var cs = cats(); for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i]; return { id: id, name: 'Other', e: '⭐', v: [], adult: false }; }
+  function entries(pid) {
+    return recs('w.').filter(function (r) { return r.d && !r.d.del && (!pid || r.d.pid === pid) && typeof r.d.name === 'string'; }).map(function (r) {
+      var d = r.d; return { id: r.id, ts: r.ts, pid: d.pid, cat: d.cat, name: clip(d.name, 140), vendor: clip(d.vendor, 40), vendorName: clip(d.vendorName, 60), link: clip(d.link, 600), notes: clip(d.notes, 400), price: clip(d.price, 40), pri: Math.min(3, Math.max(1, d.pri | 0 || 2)), occ: Array.isArray(d.occ) ? d.occ.slice(0, 10).map(function (o) { return clip(o, 30); }) : [] };
+    });
+  }
+  function sortEntries(a, b) { return b.pri - a.pri || b.ts - a.ts; }
+  function vendorLabel(e) { return e.vendor === 'Other' || !e.vendor ? (e.vendorName || 'Other') : e.vendor; }
+  function buyUrl(e) {
+    var l = safeUrl(e.link); if (l) return { url: l, kind: 'link' };
+    var q = encodeURIComponent(e.name + (e.notes && e.cat !== 'restaurants' ? '' : '')), v = VMAP[e.vendor] || {};
+    if (e.cat === 'restaurants') return { url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.name + ' ' + (e.vendorName || '')), kind: 'maps' };
+    if (v.s) return { url: v.s + q + (v.suffix || ''), kind: 'store' };
+    if (v.g) return { url: 'https://www.google.com/search?q=' + encodeURIComponent(e.name + ' site:' + v.g), kind: 'store' };
+    return { url: 'https://www.google.com/search?q=' + encodeURIComponent(e.name + (e.vendorName ? ' ' + e.vendorName : '') + ' buy'), kind: 'web' };
+  }
+  function stars(n) { return '<span class="stars">' + '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(3 - n) + '</span></span>'; }
+  function visibleCats(pid) { var p = person(pid); return cats().filter(function (c) { return !c.adult || !p || p.adult; }); }
+
+  // ---------------- boot ----------------
+  function parseSecret(s) { var m = String(s || '').match(/[#&?]f=([A-Za-z0-9_-]{10,80})/); if (m) return m[1]; s = String(s || '').trim(); return /^[A-Za-z0-9_-]{10,80}$/.test(s) ? s : null; }
+  function link() { return location.origin + location.pathname + '#f=' + S.secret; }
+  function boot() {
+    var fromHash = parseSecret(location.hash);
+    if (fromHash) store.set('fw.fam', fromHash);
+    S.secret = store.get('fw.fam');
+    if (!S.secret) { render(); return; }
+    if (!location.hash || !parseSecret(location.hash)) { try { history.replaceState(null, '', location.pathname + '#f=' + S.secret); } catch (e) { /* */ } }
+    S.fam = new N.Space({ secret: S.secret, store: store, accept: accept });
+    S.fam.init().then(function () {
+      S.fam.onChange(function (w) { if (w === 'status') updateSync(); else if (w === 'toobig') toast('That entry is too big to sync — shorten the notes'); else liveRender(); });
+      S.fam.start(); S.ready = true; render();
+    }, function (e) { $app.innerHTML = '<div class="center"><p>' + esc(e.message) + '</p></div>'; });
+  }
+  function accept(rec) {
+    var d = rec.d, id = rec.id;
+    if (/^w\./.test(id)) return typeof d.name === 'string' && typeof d.pid === 'string' && typeof d.cat === 'string' && JSON.stringify(d).length < 6000;
+    if (/^p\./.test(id)) return typeof d.id === 'string' && JSON.stringify(d).length < 1000;
+    if (/^c\./.test(id)) return typeof d.id === 'string' && JSON.stringify(d).length < 1000;
+    return false;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { S.hiddenAt = Date.now(); if (S.fam) S.fam.flush(); } else if (S.fam && S.hiddenAt && Date.now() - S.hiddenAt > 15000) S.fam.resync(); });
+  window.addEventListener('online', function () { if (S.fam) S.fam.resync(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && S.fam) S.fam.resync(); });
+  window.addEventListener('pagehide', function () { if (S.fam) S.fam.flush(); });
+
+  var liveT = null;
+  function liveRender() { if (S.sheet) return; clearTimeout(liveT); liveT = setTimeout(function () { var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render(); }, 120); }
+  function syncDot() { var st = S.fam ? S.fam.status() : { up: 0, total: 3 }; return '<span class="dot ' + (st.up === 0 ? 'bad' : st.up < st.total ? 'mid' : 'ok') + '"></span>' + (st.up === 0 ? 'offline' : 'synced'); }
+  function updateSync() { var el = document.getElementById('sync'); if (el) el.innerHTML = syncDot(); }
+
+  // ---------------- render ----------------
+  function render() {
+    var y = window.scrollY;
+    if (!S.secret) { $app.innerHTML = welcome(); $sheet.innerHTML = ''; return; }
+    if (!S.ready) { $app.innerHTML = '<div class="center"><div class="logo">🎁</div><h2 style="text-align:center">Opening your family list…</h2></div>'; return; }
+    if (!S.me || !person(S.me)) { $app.innerHTML = whoAmI(); return; }
+    if (!S.pid || !person(S.pid)) S.pid = S.me;
+    if (!S.shopPid || (S.shopPid !== 'all' && !person(S.shopPid))) S.shopPid = 'all';
+    var title = S.tab === 'lists' ? 'Wish Lists' : S.tab === 'shop' ? 'Gift Shopper' : 'Family & Sync';
+    var h = '<div class="top"><h1>🎁 ' + title + '</h1><div class="sync" id="sync">' + syncDot() + '</div></div><div class="wrap">';
+    h += S.tab === 'lists' ? viewLists() : S.tab === 'shop' ? viewShop() : viewMore();
+    h += '</div>';
+    if (S.tab === 'lists') h += '<button class="fab" data-a="add">＋ Add a favorite</button>';
+    h += '<div class="tabs">' + [['lists', '📝', 'Lists'], ['shop', '🛍️', 'Shop'], ['more', '👨‍👩‍👧‍👦', 'Family']].map(function (t) { return '<button data-a="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span class="i">' + t[1] + '</span>' + t[2] + '</button>'; }).join('') + '</div>';
+    $app.innerHTML = h; renderSheet(); window.scrollTo(0, y);
+  }
+  function welcome() {
+    return '<div class="center"><div class="logo">🎁</div><h1 style="text-align:center;margin:6px 0">Family Wish List</h1><p style="text-align:center;color:var(--mute)">Everyone picks their favorite product in each category — best flowers, best cake, best LEGO set — so gift shopping is easy.</p>' +
+      '<div class="card"><h3>Start our family list</h3><p class="hint">Creates a private family link. Send it to everyone so all phones share one list.</p><button class="btn block" data-a="create">Create our family list</button></div>' +
+      '<div class="card"><h3>I got a family link</h3><p class="hint">Opening the link on this phone is enough. Or paste it here:</p><input class="inp" id="joinlink" placeholder="Paste the family link" autocapitalize="off" autocorrect="off"><button class="btn alt block" data-a="join">Join</button><div class="hint" id="joinerr" style="color:var(--bad)"></div></div></div>';
+  }
+  function whoAmI() {
+    return '<div class="center"><div class="logo">🎁</div><h2 style="text-align:center;margin:6px 0">Who is using this phone?</h2><p class="hint" style="text-align:center">You can switch any time under Family.</p><div class="who">' +
+      people().map(function (p) { return '<button data-a="iam" data-v="' + esc(p.id) + '"><span class="e">' + esc(p.e) + '</span>' + esc(p.name) + '</button>'; }).join('') + '</div></div>';
+  }
+  function personChips(sel, all, act) {
+    return '<div class="chips">' + (all ? '<button class="chip ' + (sel === 'all' ? 'on' : '') + '" data-a="' + act + '" data-v="all">👨‍👩‍👧‍👦 Everyone</button>' : '') + people().map(function (p) { return '<button class="chip ' + (sel === p.id ? 'on' : '') + '" data-a="' + act + '" data-v="' + esc(p.id) + '">' + esc(p.e) + ' ' + esc(p.name) + (p.id === S.me ? ' (me)' : '') + '</button>'; }).join('') + '</div>';
+  }
+
+  // ----- Lists tab -----
+  function viewLists() {
+    var p = person(S.pid), es = entries(S.pid), cs = visibleCats(S.pid), h = personChips(S.pid, false, 'pick');
+    var filled = {}; es.forEach(function (e) { filled[e.cat] = 1; });
+    var nf = cs.filter(function (c) { return filled[c.id]; }).length;
+    h += '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name) + "'s favorites</b><div class=\"hint\" style=\"margin:0\">" + es.length + ' pick' + (es.length === 1 ? '' : 's') + ' in ' + nf + ' of ' + cs.length + ' categories</div></div></div><div class="prog"><i style="width:' + Math.round(100 * nf / Math.max(1, cs.length)) + '%"></i></div></div>';
+    var byCat = {}; es.forEach(function (e) { (byCat[e.cat] = byCat[e.cat] || []).push(e); });
+    var shown = {};
+    cs.concat(cats().filter(function (c) { return byCat[c.id] && cs.indexOf(c) < 0; })).forEach(function (c) {
+      var list = byCat[c.id]; if (!list || shown[c.id]) return; shown[c.id] = 1;
+      list.sort(sortEntries);
+      h += '<div class="cat">' + esc(c.e) + ' ' + esc(c.name) + '</div>';
+      list.forEach(function (e, i) { h += itemCard(e, { edit: true, first: i === 0 && list.length > 1 }); });
+    });
+    var empties = cs.filter(function (c) { return !byCat[c.id]; });
+    if (empties.length) h += '<div class="cat">➕ Still to fill in</div><div class="chips" style="flex-wrap:wrap;overflow:visible">' + empties.map(function (c) { return '<button class="chip sm" data-a="addcat" data-v="' + esc(c.id) + '">' + esc(c.e) + ' ' + esc(c.name) + '</button>'; }).join('') + '</div>';
+    return h;
+  }
+  function itemCard(e, o) {
+    o = o || {}; var c = cat(e.cat), b = buyUrl(e), top = e.pri === 3;
+    var h = '<div class="card"><div class="item"><div class="ic">' + esc(c.e) + '</div><div class="grow" style="flex:1;min-width:0">';
+    if (o.who) h += '<div class="meta" style="margin:0 0 2px">' + esc(o.who) + '</div>';
+    h += '<div class="nm">' + esc(e.name) + '</div><div class="meta">' + stars(e.pri) + ' · ' + esc(vendorLabel(e)) + (e.price ? ' · ' + esc(e.price) : '') + '</div>';
+    if (e.notes) h += '<div class="note">' + esc(e.notes) + '</div>';
+    if (e.occ.length) h += '<div style="margin-top:4px">' + e.occ.map(function (x) { return '<span class="pill">' + esc(x) + '</span>'; }).join('') + '</div>';
+    h += '<div class="row" style="margin-top:10px"><a class="btn sm" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + (b.kind === 'link' ? '🛒 Buy it' : b.kind === 'maps' ? '📍 Find it' : '🔎 Buy it · ' + esc(vendorLabel(e)) + ' search') + '</a>';
+    if (o.edit) h += '<button class="btn alt sm" data-a="edit" data-v="' + esc(e.id) + '">Edit</button>';
+    if (top && o.edit) h += '<span class="pill top">Top pick</span>';
+    h += '</div></div></div></div>';
+    return h;
+  }
+
+  // ----- Shop tab -----
+  function matches(e, q, occ) {
+    if (occ !== 'all' && e.occ.length && e.occ.indexOf(occ) < 0) return false;
+    if (!q) return true;
+    var c = cat(e.cat), p = person(e.pid), hay = (e.name + ' ' + e.notes + ' ' + vendorLabel(e) + ' ' + c.name + ' ' + (p ? p.name : '')).toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
+  }
+  function viewShop() {
+    var cs = cats(), h = '<div class="hero"><h2>Buying a gift?</h2><p>Pick who it is for and what kind of gift — see their exact favorite.</p></div>';
+    h += personChips(S.shopPid, true, 'spick');
+    h += '<label class="l">Category</label><select class="sel" id="shopcat"><option value="all">All categories</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (S.shopCat === c.id ? ' selected' : '') + '>' + esc(c.e) + ' ' + esc(c.name) + '</option>'; }).join('') + '</select>';
+    h += '<div class="row"><div class="grow"><label class="l">Occasion</label><select class="sel" id="shopocc"><option value="all">Any occasion</option>' + OCCS.map(function (o) { return '<option' + (S.shopOcc === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div></div>';
+    h += '<input class="inp" id="shopq" type="search" placeholder="🔍 Search picks (e.g. lemon, Godiva, size 9)" value="' + esc(S.q) + '" autocapitalize="off">';
+    return h + '<div id="res">' + shopResults() + '</div>';
+  }
+  function shopResults() {
+    var es = entries(S.shopPid === 'all' ? null : S.shopPid).filter(function (e) { return person(e.pid) && (S.shopCat === 'all' || e.cat === S.shopCat) && matches(e, S.q, S.shopOcc); });
+    if (!es.length) return '<div class="empty"><div class="e">🤷</div>No picks match yet.<br>Add favorites on the Lists tab, or loosen the filters.</div>';
+    var h = '';
+    if (S.shopCat !== 'all') {
+      var c = cat(S.shopCat), byP = {}, order = [];
+      es.sort(sortEntries).forEach(function (e) { if (!byP[e.pid]) { byP[e.pid] = []; order.push(e.pid); } byP[e.pid].push(e); });
+      order.forEach(function (pid) {
+        var p = person(pid), l = byP[pid], e = l[0], b = buyUrl(e);
+        h += '<div class="big"><div class="lbl">' + esc(p.name) + "'s best " + esc(c.name.toLowerCase()) + '</div><div class="nm">' + esc(e.name) + '</div><div class="meta" style="color:#d7dafc">' + stars(e.pri) + ' · ' + esc(vendorLabel(e)) + (e.price ? ' · ' + esc(e.price) : '') + '</div>' + (e.notes ? '<div class="note" style="margin-top:6px">' + esc(e.notes) + '</div>' : '') +
+          (e.occ.length ? '<div style="margin-top:6px">' + e.occ.map(function (x) { return '<span class="pill">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+          '<div style="margin-top:12px"><a class="btn block" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + (b.kind === 'link' ? '🛒 Buy it' : b.kind === 'maps' ? '📍 Find it' : '🔎 Buy it — search ' + esc(vendorLabel(e))) + '</a></div></div>';
+        if (l.length > 1) { h += '<div class="cat">Backups</div>'; l.slice(1).forEach(function (x) { h += itemCard(x); }); }
+      });
+      return h;
+    }
+    var byC = {}; es.forEach(function (e) { (byC[e.cat] = byC[e.cat] || []).push(e); });
+    cats().forEach(function (c) {
+      var l = byC[c.id]; if (!l) return; l.sort(sortEntries);
+      h += '<div class="cat">' + esc(c.e) + ' ' + esc(c.name) + '</div>';
+      l.forEach(function (e) { var p = person(e.pid); h += itemCard(e, { who: S.shopPid === 'all' && p ? p.e + ' ' + p.name : '' }); });
+    });
+    return h;
+  }
+
+  // ----- Family & sync tab -----
+  function viewMore() {
+    var st = S.fam.status(), me = person(S.me), h = '';
+    h += '<div class="card"><h3>Sharing &amp; sync</h3><p class="hint">Send this private family link to everyone. Opening it on a phone joins the same shared list. Anyone with the link can see and edit the lists, so only share it with family.</p><div class="link" id="flink">' + esc(link()) + '</div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="share">📤 Share link</button><button class="btn alt sm" data-a="copy">Copy</button><button class="btn alt sm" data-a="resync">Sync now</button></div>' +
+      '<p class="hint" style="margin-top:12px">' + S.fam.links.map(function (l) { return '<span class="dot ' + (l.up ? 'ok' : 'bad') + '"></span> ' + esc(l.cfg.name); }).join(' &nbsp; ') + '<br>' + st.up + ' of ' + st.total + ' relays connected. Data is end-to-end encrypted, kept on free public relays and on each phone.</p></div>';
+    h += '<div class="card"><h3>This phone</h3><p class="hint">Using as <b>' + esc(me.e + ' ' + me.name) + '</b>.</p><button class="btn alt sm" data-a="switchme">Switch person</button></div>';
+    h += '<div class="card"><h3>People</h3>' + people().map(function (p) { return '<div class="row" style="margin-bottom:8px"><span style="font-size:26px">' + esc(p.e) + '</span><div class="grow"><b>' + esc(p.name) + '</b><div class="hint" style="margin:0">' + (p.adult ? 'Adult' : 'Kid') + ' · ' + entries(p.id).length + ' picks</div></div><button class="btn alt sm" data-a="editp" data-v="' + esc(p.id) + '">Edit</button></div>'; }).join('') + '<button class="btn sm" data-a="addp">＋ Add a person</button></div>';
+    var cc = cats().filter(function (c) { return c.custom; });
+    h += '<div class="card"><h3>Custom categories</h3>' + (cc.length ? cc.map(function (c) { return '<div class="row" style="margin-bottom:8px"><span style="font-size:24px">' + esc(c.e) + '</span><div class="grow"><b>' + esc(c.name) + '</b></div><button class="btn alt sm" data-a="editc" data-v="' + esc(c.id) + '">Edit</button></div>'; }).join('') : '<p class="hint">Add your own, like “Pizza”, “Hot sauce” or “Hair accessories”. There are ' + PRESETS.length + ' built-in categories.</p>') + '<button class="btn sm" data-a="addc">＋ Add a category</button></div>';
+    h += '<div class="card"><h3>Backup</h3><p class="hint">Export saves all lists to a file (it does not contain the family link). Import merges a backup in.</p><div class="row"><button class="btn alt sm" data-a="export">Export JSON</button><button class="btn alt sm" data-a="import">Import JSON</button></div><input type="file" id="impfile" accept="application/json,.json" style="display:none"></div>';
+    h += '<div class="card"><h3>Leave this list</h3><p class="hint">Forgets the family link on this phone only. Your lists stay on the relays and on the other phones.</p><button class="btn danger sm" data-a="leave">Forget family link here</button></div>';
+    return h;
+  }
+
+  // ---------------- sheets ----------------
+  function renderSheet() {
+    var s = S.sheet; if (!s) { $sheet.innerHTML = ''; return; }
+    var h = '<div class="scrim" data-a="scrim"><div class="sheet" data-stop="1">';
+    if (s.t === 'entry') h += entryForm(s);
+    else if (s.t === 'person') h += personForm(s);
+    else if (s.t === 'cat') h += catForm(s);
+    h += '</div></div>';
+    $sheet.innerHTML = h;
+    if (s.t === 'entry') syncVendorSelect();
+  }
+  function vendorOptions(catId, cur) {
+    var c = cat(catId), sug = c.v || [], rest = VNAMES.filter(function (v) { return sug.indexOf(v) < 0; });
+    function opt(v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }
+    return (sug.length ? '<optgroup label="Suggested for ' + esc(c.name) + '">' + sug.map(opt).join('') + '</optgroup>' : '') + '<optgroup label="All stores">' + rest.map(opt).join('') + '</optgroup>';
+  }
+  function entryForm(s) {
+    var e = s.e, ps = people(), cs = cats();
+    var h = '<h2>' + (s.id ? 'Edit favorite' : 'Add a favorite') + '</h2>';
+    h += '<label class="l">For</label><select class="sel" id="f_pid">' + ps.map(function (p) { return '<option value="' + esc(p.id) + '"' + (e.pid === p.id ? ' selected' : '') + '>' + esc(p.e + ' ' + p.name) + '</option>'; }).join('') + '</select>';
+    h += '<label class="l">Category</label><select class="sel" id="f_cat">' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (e.cat === c.id ? ' selected' : '') + '>' + esc(c.e + ' ' + c.name) + '</option>'; }).join('') + '</select>';
+    h += '<label class="l">Product name</label><input class="inp" id="f_name" maxlength="140" placeholder="e.g. Lemon Bundt cake, 8&quot;" value="' + esc(e.name) + '">';
+    h += '<label class="l">Where to buy</label><select class="sel" id="f_vendor"></select><input class="inp" id="f_vname" maxlength="60" placeholder="Store or restaurant name" style="display:none" value="' + esc(e.vendorName) + '">';
+    h += '<label class="l">Link (optional)</label><input class="inp" id="f_link" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Paste a product link — otherwise Buy it searches the store" value="' + esc(e.link) + '">';
+    h += '<label class="l">Size / flavor / color / notes</label><textarea class="ta" id="f_notes" maxlength="400" placeholder="e.g. size 9, no nuts, dark chocolate">' + esc(e.notes) + '</textarea>';
+    h += '<label class="l">Price range</label><input class="inp" id="f_price" maxlength="40" placeholder="e.g. $20–40" value="' + esc(e.price) + '">';
+    h += '<label class="l">Priority</label><div class="stp">' + [[3, '★★★ Top pick'], [2, '★★ Love it'], [1, '★ Nice']].map(function (p) { return '<button type="button" data-a="pri" data-v="' + p[0] + '" class="' + (e.pri === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>';
+    h += '<label class="l">Good for (leave empty = any occasion)</label><div class="chips" style="flex-wrap:wrap;overflow:visible">' + OCCS.map(function (o) { return '<button type="button" class="chip sm ' + (e.occ.indexOf(o) >= 0 ? 'on' : '') + '" data-a="occ" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+    h += '<div class="row" style="margin-top:14px"><button class="btn grow" data-a="saveentry">Save</button><button class="btn ghost" data-a="closesheet">Cancel</button></div>';
+    if (s.id) h += '<button class="btn danger sm" style="margin-top:12px" data-a="delentry">Delete this pick</button>';
+    return h;
+  }
+  function syncVendorSelect() {
+    var sel = document.getElementById('f_vendor'); if (!sel) return;
+    var e = S.sheet.e, c = document.getElementById('f_cat').value;
+    sel.innerHTML = vendorOptions(c, e.vendor || (cat(c).v[0] || 'Amazon'));
+    toggleVName();
+  }
+  function toggleVName() { var sel = document.getElementById('f_vendor'), v = document.getElementById('f_vname'); if (sel && v) v.style.display = sel.value === 'Other' ? '' : 'none'; }
+  function readEntryForm() {
+    var s = S.sheet, g = function (id) { return document.getElementById(id).value; };
+    s.e.pid = g('f_pid'); s.e.cat = g('f_cat'); s.e.name = g('f_name').trim(); s.e.vendor = g('f_vendor'); s.e.vendorName = g('f_vname').trim();
+    s.e.link = g('f_link').trim(); s.e.notes = g('f_notes').trim(); s.e.price = g('f_price').trim();
+  }
+  function personForm(s) {
+    var h = '<h2>' + (s.id ? 'Edit person' : 'Add a person') + '</h2><label class="l">Name</label><input class="inp" id="p_name" maxlength="40" value="' + esc(s.p.name) + '" placeholder="Name">';
+    h += '<label class="l">Picture</label><div class="chips" style="flex-wrap:wrap;overflow:visible">' + EMOJIS.map(function (x) { return '<button type="button" class="chip ' + (s.p.e === x ? 'on' : '') + '" data-a="pemoji" data-v="' + x + '" style="font-size:22px">' + x + '</button>'; }).join('') + '</div>';
+    h += '<label class="l">Adult? (adults also get adult-only categories like Wine &amp; Drinks)</label><div class="stp"><button type="button" data-a="padult" data-v="1" class="' + (s.p.adult ? 'on' : '') + '">Adult</button><button type="button" data-a="padult" data-v="0" class="' + (!s.p.adult ? 'on' : '') + '">Kid</button></div>';
+    h += '<div class="row" style="margin-top:14px"><button class="btn grow" data-a="savep">Save</button><button class="btn ghost" data-a="closesheet">Cancel</button></div>';
+    if (s.id) h += '<button class="btn danger sm" style="margin-top:12px" data-a="delp">Remove from the family list</button>';
+    return h;
+  }
+  function catForm(s) {
+    var h = '<h2>' + (s.id ? 'Edit category' : 'Add a category') + '</h2><label class="l">Name</label><input class="inp" id="c_name" maxlength="40" value="' + esc(s.c.name) + '" placeholder="e.g. Pizza">';
+    h += '<label class="l">Emoji</label><input class="inp" id="c_e" maxlength="4" value="' + esc(s.c.e) + '" placeholder="🍕">';
+    h += '<label class="l">Who sees it</label><div class="stp"><button type="button" data-a="cadult" data-v="0" class="' + (!s.c.adult ? 'on' : '') + '">Everyone</button><button type="button" data-a="cadult" data-v="1" class="' + (s.c.adult ? 'on' : '') + '">Adults only</button></div>';
+    h += '<div class="row" style="margin-top:14px"><button class="btn grow" data-a="savec">Save</button><button class="btn ghost" data-a="closesheet">Cancel</button></div>';
+    if (s.id) h += '<button class="btn danger sm" style="margin-top:12px" data-a="delc">Delete category</button>';
+    return h;
+  }
+  function blankEntry(pid, catId) { var c = cat(catId || 'flowers'); return { pid: pid || S.me, cat: c.id, name: '', vendor: c.v[0] || 'Amazon', vendorName: '', link: '', notes: '', price: '', pri: 3, occ: [] }; }
+  function saveEntryRec(id, e, del) {
+    var d = { pid: e.pid, cat: e.cat, name: e.name, vendor: e.vendor, vendorName: e.vendor === 'Other' ? e.vendorName : '', link: e.link ? safeUrl(e.link) : '', notes: e.notes, price: e.price, pri: e.pri, occ: e.occ };
+    if (del) d.del = 1;
+    S.fam.put(id, d);
+  }
+
+  // ---------------- actions ----------------
+  var A = {
+    tab: function (v) { S.tab = v; render(); window.scrollTo(0, 0); },
+    pick: function (v) { S.pid = v; render(); },
+    spick: function (v) { S.shopPid = v; render(); },
+    iam: function (v) { S.me = v; store.set('fw.me', v); S.pid = v; render(); },
+    switchme: function () { S.me = null; store.del('fw.me'); render(); },
+    create: function () { S.secret = N.randId(18); store.set('fw.fam', S.secret); try { history.replaceState(null, '', location.pathname + '#f=' + S.secret); } catch (e) { /* */ } boot(); },
+    join: function () { var s = parseSecret(document.getElementById('joinlink').value); if (!s) { document.getElementById('joinerr').textContent = 'That doesn’t look like a family link.'; return; } store.set('fw.fam', s); location.hash = 'f=' + s; location.reload(); },
+    add: function () { S.sheet = { t: 'entry', id: null, e: blankEntry(S.pid) }; render(); },
+    addcat: function (v) { S.sheet = { t: 'entry', id: null, e: blankEntry(S.pid, v) }; render(); },
+    edit: function (v) { var e = entries().filter(function (x) { return x.id === v; })[0]; if (!e) return; S.sheet = { t: 'entry', id: v, e: JSON.parse(JSON.stringify(e)) }; render(); },
+    pri: function (v) { readEntryForm(); S.sheet.e.pri = +v; var y = $sheet.firstChild.firstChild.scrollTop; renderSheet(); $sheet.firstChild.firstChild.scrollTop = y; },
+    occ: function (v) { readEntryForm(); var o = S.sheet.e.occ, i = o.indexOf(v); if (i >= 0) o.splice(i, 1); else o.push(v); var y = $sheet.firstChild.firstChild.scrollTop; renderSheet(); $sheet.firstChild.firstChild.scrollTop = y; },
+    saveentry: function () {
+      readEntryForm(); var e = S.sheet.e;
+      if (!e.name) { toast('Add a product name'); document.getElementById('f_name').focus(); return; }
+      var id = S.sheet.id; if (id && id.split('.')[1] !== e.pid) { saveEntryRec(id, S.sheet.e, true); id = null; }
+      if (!id) id = 'w.' + e.pid + '.' + uid();
+      saveEntryRec(id, e); S.pid = e.pid; S.sheet = null; render(); toast('Saved ✓');
+    },
+    delentry: function () { if (!confirm('Delete this pick?')) return; var e = S.sheet.e; saveEntryRec(S.sheet.id, e, true); S.sheet = null; render(); toast('Deleted'); },
+    closesheet: function () { S.sheet = null; render(); },
+    scrim: function (v, ev) { if (ev.target.getAttribute('data-a') === 'scrim') { S.sheet = null; render(); } },
+    addp: function () { S.sheet = { t: 'person', id: null, p: { name: '', e: '🙂', adult: true } }; render(); },
+    editp: function (v) { var p = person(v); S.sheet = { t: 'person', id: v, p: { name: p.name, e: p.e, adult: p.adult } }; render(); },
+    pemoji: function (v) { S.sheet.p.name = document.getElementById('p_name').value; S.sheet.p.e = v; renderSheet(); },
+    padult: function (v) { S.sheet.p.name = document.getElementById('p_name').value; S.sheet.p.adult = v === '1'; renderSheet(); },
+    savep: function () {
+      var n = document.getElementById('p_name').value.trim(); if (!n) { toast('Add a name'); return; }
+      var id = S.sheet.id || ('x' + uid()); S.fam.put('p.' + id, { id: id, name: n, e: S.sheet.p.e, adult: S.sheet.p.adult }); S.sheet = null; render(); toast('Saved ✓');
+    },
+    delp: function () { var id = S.sheet.id; if (!confirm('Remove ' + S.sheet.p.name + ' from the family list?')) return; var p = S.sheet.p; S.fam.put('p.' + id, { id: id, name: p.name, e: p.e, adult: p.adult, del: 1 }); if (S.me === id) { S.me = null; store.del('fw.me'); } S.sheet = null; render(); },
+    addc: function () { S.sheet = { t: 'cat', id: null, c: { name: '', e: '⭐', adult: false } }; render(); },
+    editc: function (v) { var c = cat(v); S.sheet = { t: 'cat', id: v, c: { name: c.name, e: c.e, adult: c.adult } }; render(); },
+    cadult: function (v) { S.sheet.c.name = document.getElementById('c_name').value; S.sheet.c.e = document.getElementById('c_e').value; S.sheet.c.adult = v === '1'; renderSheet(); },
+    savec: function () {
+      var n = document.getElementById('c_name').value.trim(), em = document.getElementById('c_e').value.trim() || '⭐'; if (!n) { toast('Add a name'); return; }
+      var id = S.sheet.id || ('x' + uid()); S.fam.put('c.' + id, { id: id, name: n, e: em, adult: S.sheet.c.adult }); S.sheet = null; render(); toast('Saved ✓');
+    },
+    delc: function () { var id = S.sheet.id, c = S.sheet.c; if (!confirm('Delete this category? Picks in it are hidden but not lost.')) return; S.fam.put('c.' + id, { id: id, name: c.name, e: c.e, adult: c.adult, del: 1 }); S.sheet = null; render(); },
+    copy: function () { var t = link(); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Link copied'); }, function () { toast('Press and hold the link to copy'); }); else toast('Press and hold the link to copy'); },
+    share: function () { var t = link(); if (navigator.share) navigator.share({ title: 'Family Wish List', text: 'Join our family wish list 🎁', url: t }).catch(function () { /* cancelled */ }); else A.copy(); },
+    resync: function () { S.fam.resync(); toast('Syncing…'); setTimeout(render, 2500); },
+    leave: function () { if (confirm('Forget the family link on this phone? (Your lists stay on the relays and other phones.)')) { store.del('fw.fam'); store.del('fw.me'); location.href = location.pathname; } },
+    export: function () {
+      var data = { app: 'family-wishlist', v: 1, exported: new Date().toISOString(), recs: S.fam.list('').map(function (r) { return { id: r.id, ts: r.ts, d: r.d }; }) };
+      var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'family-wishlist-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    },
+    import: function () { document.getElementById('impfile').click(); }
+  };
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-a]') : null; if (!t) return;
+    if (t.getAttribute('data-a') === 'scrim' && ev.target !== t) return;
+    var f = A[t.getAttribute('data-a')]; if (f) { ev.preventDefault && t.tagName !== 'A' && ev.preventDefault(); f(t.getAttribute('data-v'), ev); }
+  });
+  document.addEventListener('change', function (ev) {
+    var id = ev.target.id;
+    if (id === 'shopcat') { S.shopCat = ev.target.value; render(); }
+    else if (id === 'shopocc') { S.shopOcc = ev.target.value; render(); }
+    else if (id === 'f_cat') { readEntryForm(); var e = S.sheet.e; e.vendor = ''; syncVendorSelect(); }
+    else if (id === 'f_vendor') toggleVName();
+    else if (id === 'impfile') {
+      var f = ev.target.files[0]; if (!f) return;
+      f.text().then(function (txt) {
+        var j = JSON.parse(txt), n = 0, ps = [];
+        (j.recs || []).forEach(function (r) { if (r && typeof r.id === 'string' && typeof r.ts === 'number' && r.d && typeof r.d === 'object' && accept(r)) ps.push(S.fam.adopt({ id: r.id, ts: r.ts, d: r.d }).then(function (ok) { if (ok) n++; })); });
+        return Promise.all(ps).then(function () { toast('Imported ' + n + ' updated item' + (n === 1 ? '' : 's')); render(); });
+      }).catch(function () { toast('That file could not be read'); });
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    if (ev.target.id === 'shopq') { S.q = ev.target.value; var r = document.getElementById('res'); if (r) r.innerHTML = shopResults(); }
+  });
+  boot();
+})();
+</script>
+</body></html>
